@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Rome</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: #1a1f3a;
+            --accent: #00ff88;
+            --accent-light: rgba(0, 255, 136, 0.1);
+            --accent-border: rgba(0, 255, 136, 0.3);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --error: #ff1744;
+            --error-light: rgba(255, 23, 68, 0.1);
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0f1428 50%, #1a0a2e 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow: auto;
+        }
+
+        /* añadir efecto de fondo animado */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 23, 68, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse-bg 20s ease-in-out infinite;
+        }
+
+        @keyframes pulse-bg {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* verbesserte Titelsektion mit glitch-Effekt */
+        .title-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: glow-flicker 3s ease-in-out infinite;
+        }
+
+        .title-section h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5),
+                        0 0 40px rgba(0, 255, 136, 0.3);
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+        }
+
+        .title-section p {
+            color: var(--error);
+            font-size: 0.875rem;
+            letter-spacing: 2px;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow-flicker {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 255, 136, 0.5), 0 0 40px rgba(0, 255, 136, 0.3); }
+            50% { text-shadow: 0 0 10px rgba(0, 255, 136, 0.3), 0 0 20px rgba(0, 255, 136, 0.1); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 2rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .progress-label {
+            color: var(--accent);
+        }
+
+        .progress-percent {
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.75rem;
+            background: rgba(0, 255, 136, 0.05);
+            border: 2px solid var(--accent-border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), rgba(0, 255, 136, 0.6));
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+        }
+
+        /* Card */
+        .card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(26, 31, 58, 0.8) 100%);
+            border: 2px solid var(--accent-border);
+            border-radius: 0.75rem;
+            padding: 2.5rem;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.15),
+                        0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+            animation: scan-line 8s linear infinite;
+        }
+
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lock-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--accent);
+            filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
+        }
+
+        .card-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .card-description {
+            font-size: 1.125rem;
+            color: var(--text);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Memory Hint */
+        .memory-hint {
+            background: rgba(0, 255, 136, 0.08);
+            border: 1.5px solid var(--accent-border);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent);
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.1);
+        }
+
+        .memory-hint.red {
+            background: rgba(255, 23, 68, 0.08);
+            border: 1.5px solid rgba(255, 23, 68, 0.4);
+            color: #ff5577;
+            box-shadow: inset 0 0 10px rgba(255, 23, 68, 0.1);
+            animation: warning-pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes warning-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: rgba(10, 14, 39, 0.6);
+            border: 1.5px solid var(--accent-border);
+            color: var(--accent);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.05);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(0, 255, 136, 0.3);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.1),
+                        0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent), rgba(0, 255, 136, 0.7));
+            color: var(--bg-dark);
+            border: 1.5px solid var(--accent);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.9), var(--accent));
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 1.125rem;
+        }
+
+        /* Messages */
+        .message {
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+        }
+
+        .message-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            margin-top: 0.125rem;
+        }
+
+        .error-message {
+            background: rgba(255, 23, 68, 0.1);
+            border: 1px solid rgba(255, 23, 68, 0.4);
+            color: #ff5577;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.2);
+        }
+
+        .success-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent-border);
+            color: var(--text);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .success-message strong {
+            color: var(--accent);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Collected Numbers */
+        .collected {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1.5px solid var(--accent-border);
+            border-radius: 0.5rem;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 15px rgba(0, 255, 136, 0.05);
+        }
+
+        .collected-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .collected-numbers {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .number-badge {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid var(--accent);
+            border-radius: 0.375rem;
+            padding: 0.75rem 1.25rem;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+            animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0) rotate(360deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .completion-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            color: var(--accent);
+            animation: victory-bounce 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.5));
+        }
+
+        @keyframes victory-bounce {
+            0% { transform: scale(0) rotate(0); opacity: 0; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+
+        .completion-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .completion-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .completion-results {
+            background: rgba(0, 255, 136, 0.08);
+            border: 1.5px solid var(--accent-border);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .results-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .result-item {
+            background: rgba(26, 31, 58, 0.8);
+            border: 1.5px solid var(--accent);
+            border-radius: 0.375rem;
+            padding: 1.5rem;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.15);
+        }
+
+        .result-item-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .result-item-value {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.75rem;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            .title-section h1 {
+                font-size: 2.5rem;
+            }
+
+            .completion-title {
+                font-size: 2rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Hypotenuse helper box and layout for task 6 */
+        .task-flex {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .hypo-box {
+            flex: 0 1 360px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(10,14,39,0.45));
+            border: 2px solid rgba(0,255,136,0.2);
+            padding: 1.75rem;
+            border-radius: 0.75rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset 0 0 12px rgba(0,255,136,0.03);
+        }
+
+        .hypo-box h3 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .hypo-box p {
+            margin-bottom: 0.75rem;
+        }
+
+        .hypo-box ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hypo-box li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 1000px) {
+            .task-flex { flex-direction: column; }
+            .hypo-box { width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            .task-flex { flex-direction: column; }
+            .hypo-box { width: 100%; }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Audio removed for static Vercel deploy */
+
+        /* Start Menu */
+        .start-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-button {
+            background: linear-gradient(135deg, var(--accent), rgba(0, 255, 136, 0.7));
+            color: var(--bg-dark);
+            border: 2px solid var(--accent);
+            padding: 1.25rem 3rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .menu-button:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.9), var(--accent));
+            box-shadow: 0 0 35px rgba(0, 255, 136, 0.8);
+            transform: translateY(-4px);
+        }
+
+        .start-menu-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .start-menu-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Story Modal */
+        .story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-modal.active {
+            display: flex;
+        }
+
+        .story-modal-content {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(26, 31, 58, 0.9) 100%);
+            border: 2px solid var(--accent-border);
+            border-radius: 1rem;
+            padding: 3rem;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.2);
+        }
+
+        .story-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent-border);
+            padding-bottom: 1rem;
+        }
+
+        .story-modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .story-modal-close {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .story-modal-close:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .story-modal-text {
+            color: var(--text);
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .story-modal-footer {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .story-modal-button {
+            background: linear-gradient(135deg, var(--accent), rgba(0, 255, 136, 0.7));
+            color: var(--bg-dark);
+            border: 1.5px solid var(--accent);
+            padding: 0.75rem 2rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .story-modal-button:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.9), var(--accent));
+            transform: translateY(-2px);
+        }
+
+        /* Handout Modal */
+        .handout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .handout-modal.active {
+            display: flex;
+        }
+
+        .handout-modal-content {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(26, 31, 58, 0.9) 100%);
+            border: 2px solid var(--accent-border);
+            border-radius: 1rem;
+            padding: 3rem;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.2);
+        }
+
+        .handout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--accent-border);
+            padding-bottom: 1rem;
+        }
+
+        .handout-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .handout-close {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .handout-close:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .handout-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .handout-section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        .handout-section-content {
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-left: 1rem;
+        }
+
+        /* Solutions Modal */
+        .solutions-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .solutions-modal.active {
+            display: flex;
+        }
+
+        .solutions-modal-content {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(26, 31, 58, 0.9) 100%);
+            border: 2px solid var(--accent-border);
+            border-radius: 1rem;
+            padding: 3rem;
+            max-width: 600px;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.2);
+        }
+
+        .solutions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent-border);
+            padding-bottom: 1rem;
+        }
+
+        .solutions-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .solutions-close {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .solutions-close:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .solutions-text {
+            color: var(--text);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .solutions-grid {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid var(--accent-border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .solution-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            color: var(--text);
+        }
+
+        .solution-item:last-child {
+            border-bottom: none;
+        }
+
+        .solution-label {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .solution-value {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 0.3rem;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .solutions-footer {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .solutions-button {
+            background: linear-gradient(135deg, var(--accent), rgba(0, 255, 136, 0.7));
+            color: var(--bg-dark);
+            border: 1.5px solid var(--accent);
+            padding: 0.75rem 2rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .solutions-button:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.9), var(--accent));
+            transform: translateY(-2px);
+        }
+
+        .solutions-button.cancel {
+            background: rgba(255, 23, 68, 0.1);
+            border: 1.5px solid rgba(255, 23, 68, 0.4);
+            color: #ff5577;
+        }
+
+        .solutions-button.cancel:hover {
+            background: rgba(255, 23, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio removed for static hosting (no autoplay) -->
+
+    <div class="container">
+        <!-- Start Menu Screen -->
+        <div id="startMenu" class="start-menu">
+            <div class="start-menu-content">
+                <div class="title-section">
+                    <h1 style="font-size: 4rem; margin-bottom: 1rem;">ESCAPE ROME</h1>
+                    <p>PUZZLE ADVENTURE</p>
+                </div>
+                <div class="start-menu-subtitle">
+                    Löse die Rätsel und finde deinen Weg hinaus!
+                </div>
+                <div class="start-menu-buttons">
+                    <button class="menu-button" onclick="showStory()">📖 Story</button>
+                    <button class="menu-button" onclick="showSolutionsConfirm()">🔓 Lösungen</button>
+                    <button class="menu-button" onclick="showHandout()">📄 Handout</button>
+                    <button class="menu-button" onclick="startGame()">▶ Spiel starten</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solutions Modal -->
+        <div id="solutionsModal" class="solutions-modal">
+            <div class="solutions-modal-content">
+                <div class="solutions-header">
+                    <h2 class="solutions-title">🔓 Alle Lösungen</h2>
+                    <button class="solutions-close" onclick="closeSolutions()">✕</button>
+                </div>
+                <div class="solutions-text">
+                    Hier sind alle korrekten Lösungen für die Aufgaben:
+                </div>
+                <div class="solutions-grid" id="solutionsGrid"></div>
+                <div class="solutions-footer">
+                    <button class="solutions-button cancel" onclick="closeSolutions()">Abbrechen</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Handout Modal -->
+        <div id="handoutModal" class="handout-modal">
+            <div class="handout-modal-content">
+                <div class="handout-header">
+                    <h2 class="handout-title">📋 Handout</h2>
+                    <button class="handout-close" onclick="closeHandout()">✕</button>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Gewähltes Thema:</div>
+                    <div class="handout-section-content">Escape Rome</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Warum hast du dir dieses Thema ausgesucht?</div>
+                    <div class="handout-section-content">Weil ich das sehr einfach und auch sehr interessant finde, das zu bauen oder bei mir zu erstellen.</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Wo genau ist der Pythagoras in deinem Thema zu finden?</div>
+                    <div class="handout-section-content">In den Aufgaben – speziell in der letzten Aufgabe (Aufgabe 6) wird der Satz des Pythagoras direkt angewendet.</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Wie wird der Pythagoras angewandt?</div>
+                    <div class="handout-section-content">Der Pythagoras wird benutzt in den Aufgaben. Die Schüler müssen zwei Katheten eingeben und dann die Hypotenuse berechnen mit der Formel: c = √(a² + b²).</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Erklärung, wieso du dieses Modell gebaut hast:</div>
+                    <div class="handout-section-content">Mir macht das Coden sehr viel Spaß. Deswegen mache ich dieses Modell – um interaktives Lernen mit Programmierung zu verbinden.</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Darstellung, wo der Satz des Pythagoras in deinem Modell zu finden ist:</div>
+                    <div class="handout-section-content">In der letzten Aufgabe bei dem Merkkästen. Dort können Schüler die zwei Katheten eingeben und die Hypotenuse wird automatisch berechnet und validiert.</div>
+                </div>
+
+                <div class="handout-section">
+                    <div class="handout-section-title">Quellen:</div>
+                    <div class="handout-section-content">Die Ideen habe ich selber erfunden. Manche Scripts wie Buttons und so habe ich von GitHub inspiriert.</div>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">
+                    <button class="story-modal-button" onclick="closeHandout()">Schließen</button>
+                </div>
+            </div>
+        </div>
+            <div class="story-modal-content">
+                <div class="story-modal-header">
+                    <h2 class="story-modal-title">Deine Geschichte</h2>
+                    <button class="story-modal-close" onclick="closeStory()">✕</button>
+                </div>
+                <div class="story-modal-text" id="storyText"></div>
+                <div class="story-modal-footer">
+                    <button class="story-modal-button" onclick="closeStory()">Schließen</button>
+                    <button class="story-modal-button" onclick="closeStory(); startGame();">Spiel starten</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <!-- Progress Bar -->
+                <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-label">AUFGABE <span id="taskNumber">1</span> VON <span id="totalTasks">6</span></span>
+                    <span class="progress-percent"><span id="progressPercent">17</span>%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 16.6667%"></div>
+                </div>
+            </div>
+
+            <div id="tasksContainer"></div>
+                <script>
+                    const tasks = [
+                        { title: 'Aufgabe 1: Die Stühle', description: 'Drehe dich 90 Grad nach links. Wie viele Stühle siehst du in der ersten reihe das ist deine erste Kathete?', correctAnswer: '4', showMemory: true },
+                        { title: 'Aufgabe 2: Das Waschbecken', description: 'Gehe zu Wachbecken und Gucke was Drin ist merke dir das ergebnis', correctAnswer: '3', showMemory: true },
+                        { title: 'Aufgabe 3: Der Bildschirm', description: 'Was Wird auf dem bildschirm gezeigt Rechne die antfort mide der Forherigen zahl zusammen + ?', correctAnswer: '7', showMemory: true },
+                        { title: 'Aufgabe 4: die Wände', description: 'Wie viele Wände hat unsere Klasse das rchnest du mir den ergebnis der Foherigen aufgabe zusammen + ?', correctAnswer: '3', showMemory: true },
+                        { title: 'Aufgabe 5: Wie viele Stühle?', description: 'Wie viele Stühle gibt es in der kanz vorderen reihe Rechne das ergeebnis - mit den foherigen?', correctAnswer: '6', showMemory: true },
+                        { title: 'Aufgabe 6: Das ist deine 2 unt 1 Kathete?', description: 'Die 2 Kathete rechnest du dann zu Hypotenuse?', correctAnswer: '8,06', showMemory: true },
+                        ];
+
+                    let userAnswers = Array(tasks.length).fill(null);
+                    let audioPlaying = false;
+                    let audioContext = null;
+
+                    function setupAudio() {
+                        const audioToggle = document.getElementById('audioToggle');
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        oscillator.frequency.setValueAtTime(60, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 4);
+                        gainNode.gain.setValueAtTime(0.0, audioContext.currentTime);
+
+                        audioToggle.addEventListener('click', () => {
+                            if (!audioPlaying) {
+                                gainNode.gain.setTargetAtTime(0.08, audioContext.currentTime, 0.1);
+                                audioPlaying = true;
+                                audioToggle.textContent = '🔊';
+                            } else {
+                                gainNode.gain.setTargetAtTime(0, audioContext.currentTime, 0.1);
+                                audioPlaying = false;
+                                audioToggle.textContent = '🔇';
+                            }
+                        });
+
+                        oscillator.start();
+                    }
+
+                    function normalizeNumber(str) {
+                        return String(str).trim().replace(',', '.');
+                    }
+
+                    function renderTasks() {
+                        const container = document.getElementById('tasksContainer');
+                        container.innerHTML = tasks.map((t, i) => {
+                                        if (i === 5) {
+                                            return `
+                                        <div class="card task-card" id="taskCard-${i}">
+                                            <div class="card-header">
+                                                <svg class="lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm6-10V7a3 3 0 00-3-3H9a3 3 0 00-3 3v4h12V7a3 3 0 00-3-3z"></path>
+                                                </svg>
+                                                <h2 class="card-title">${t.title}</h2>
+                                            </div>
+                                            <p class="card-description">${t.description}</p>
+                                            <div class="memory-hint ${t.showMemory ? '' : 'hidden'}" id="memoryHint-${i}">💡 Merke dir die Zahlen!</div>
+                                            <div class="task-flex">
+                                                <div class="input-section" style="flex:1;">
+                                                    <label class="input-label">Die Hypotenuse berechnet sich durch:</label>
+                                                    <div class="input-group">
+                                                        <input type="text" id="userInput-${i}" placeholder="z.B. 8,06" inputmode="decimal">
+                                                        <button onclick="handleSubmit(${i})">Prüfen</button>
+                                                    </div>
+                                                </div>
+                                                <aside class="hypo-box" aria-hidden="false">
+                                                    <h3>Hypotenuse berechnen</h3>
+                                                    <p><strong>Formel:</strong> c = √(a² + b²)</p>
+                                                    <p><strong>Schritte:</strong></p>
+                                                    <ol>
+                                                        <li>Quadriere a und b (a², b²).</li>
+                                                        <li>Addiere: a² + b².</li>
+                                                        <li>Ziehe die Quadratwurzel: c = √(a² + b²).</li>
+                                                     </ol>
+                                                    <p><strong>Beispiel:</strong> a = 3, b = 4 → c = √(9 + 16) = √25 = 5</p>
+                                                </aside>
+                                            </div>
+                                            <div id="errorMessage-${i}" class="message error-message hidden">
+                                                <svg class="message-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                <span>Das ist nicht korrekt. Versuche es nochmal!</span>
+                                            </div>
+                                            <div id="successMessage-${i}" class="message success-message hidden">
+                                                <svg class="message-icon" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                <div>
+                                                    <strong>✓ Korrekt!</strong>
+                                                    <div id="successText-${i}"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                        }
+                                        return `
+                                        <div class="card task-card" id="taskCard-${i}">
+                                            <div class="card-header">
+                                                <svg class="lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm6-10V7a3 3 0 00-3-3H9a3 3 0 00-3 3v4h12V7a3 3 0 00-3-3z"></path>
+                                                </svg>
+                                                <h2 class="card-title">${t.title}</h2>
+                                            </div>
+                                            <p class="card-description">${t.description}</p>
+                                            <div class="memory-hint ${t.showMemory ? '' : 'hidden'}" id="memoryHint-${i}">💡 Merke dir die Zahlen!</div>
+                                            <div class="input-section">
+                                                <label class="input-label">DEINE ANTWORT</label>
+                                                <div class="input-group">
+                                                    <input type="text" id="userInput-${i}" placeholder="Gib die Zahl ein..." inputmode="decimal">
+                                                    <button onclick="handleSubmit(${i})">Prüfen</button>
+                                                </div>
+                                            </div>
+                                            <div id="errorMessage-${i}" class="message error-message hidden">
+                                                <svg class="message-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                <span>Das ist nicht korrekt. Versuche es nochmal!</span>
+                                            </div>
+                                            <div id="successMessage-${i}" class="message success-message hidden">
+                                                <svg class="message-icon" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                <div>
+                                                    <strong>✓ Korrekt!</strong>
+                                                    <div id="successText-${i}"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                    }).join('');
+
+                        // Add Enter key handlers
+                        tasks.forEach((_, i) => {
+                            const input = document.getElementById(`userInput-${i}`);
+                            if (input) {
+                                input.addEventListener('keypress', (e) => {
+                                    if (e.key === 'Enter') handleSubmit(i);
+                                });
+                            }
+                        });
+                    }
+                    function handleSubmit(index) {
+                        const errorEl = document.getElementById(`errorMessage-${index}`);
+                        const successEl = document.getElementById(`successMessage-${index}`);
+                        const successText = document.getElementById(`successText-${index}`);
+
+                        // All tasks use single input now
+                        const inputEl = document.getElementById(`userInput-${index}`);
+                        const val = normalizeNumber(inputEl ? inputEl.value : '');
+                        const correct = normalizeNumber(tasks[index].correctAnswer);
+
+                        if (val === correct) {
+                            errorEl.classList.add('hidden');
+                            successEl.classList.remove('hidden');
+                            if (tasks[index].showMemory) {
+                                successText.innerHTML = `Die Zahl <strong>${tasks[index].correctAnswer}</strong> ist gespeichert.`;
+                            }
+                            userAnswers[index] = tasks[index].correctAnswer;
+                            updateCollected();
+                            enableCard(index + 1);
+                            // Also explicitly enable all inputs/buttons inside the next card as a fallback
+                            (function enableNextFallback(idx) {
+                                const next = idx + 1;
+                                if (next >= tasks.length) return;
+                                const nextCard = document.getElementById(`taskCard-${next}`);
+                                if (!nextCard) return;
+                                nextCard.querySelectorAll('input, button').forEach(el => {
+                                    try { el.disabled = false; } catch (e) {}
+                                    try { el.removeAttribute && el.removeAttribute('disabled'); } catch (e) {}
+                                });
+                                const firstInput = nextCard.querySelector('input:not([disabled])') || nextCard.querySelector('input');
+                                if (firstInput) firstInput.focus();
+                            })(index);
+                            updateProgress();
+                            if (userAnswers.filter(Boolean).length === tasks.length) showCompletion();
+                        } else {
+                            errorEl.classList.remove('hidden');
+                            successEl.classList.add('hidden');
+                        }
+                    }
+
+                    function enableCard(index) {
+                        if (index >= tasks.length) return;
+                        const card = document.getElementById(`taskCard-${index}`);
+                        if (!card) return;
+                        // Enable all input fields inside the card (handles single or multiple inputs)
+                        const inputs = card.querySelectorAll('input');
+                        inputs.forEach(inp => {
+                            try { inp.disabled = false; } catch (e) {}
+                            try { inp.removeAttribute && inp.removeAttribute('disabled'); } catch (e) {}
+                        });
+                        // Enable the first button inside the card (if any)
+                        const btn = card.querySelector('button');
+                        if (btn) {
+                            try { btn.disabled = false; } catch (e) {}
+                            try { btn.removeAttribute && btn.removeAttribute('disabled'); } catch (e) {}
+                        }
+                        // Focus the first enabled input
+                        const firstInput = Array.from(inputs).find(i => !i.disabled) || inputs[0];
+                        if (firstInput) firstInput.focus();
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+
+                    function updateProgress() {
+                        const done = userAnswers.filter(Boolean).length;
+                        const total = tasks.length;
+                        document.getElementById('taskNumber').textContent = Math.min(done + 1, total);
+                        document.getElementById('progressPercent').textContent = Math.round((done / total) * 100) || 0;
+                        document.getElementById('progressFill').style.width = `${(done / total) * 100}%`;
+                        // Ensure the total tasks display is in sync with tasks length
+                        const totalEl = document.getElementById('totalTasks');
+                        if (totalEl) totalEl.textContent = String(total);
+                    }
+
+                    function updateCollected() {
+                        const section = document.getElementById('collectedSection');
+                        const container = document.getElementById('collectedNumbers');
+                        const collected = userAnswers.filter(Boolean);
+                        if (collected.length > 0) {
+                            section.classList.remove('hidden');
+                            container.innerHTML = collected.map(num => `<div class="number-badge">${num}</div>`).join('');
+                        }
+                    }
+
+                    function showCompletion() {
+                        document.getElementById('gameScreen').classList.add('hidden');
+                        document.getElementById('completionScreen').classList.remove('hidden');
+                        const resultsGrid = document.getElementById('finalResults');
+                        resultsGrid.innerHTML = userAnswers.map((num, idx) => `
+                            <div class="result-item">
+                                <div class="result-item-label">Aufgabe ${idx + 1}</div>
+                                <div class="result-item-value">${num}</div>
+                            </div>
+                        `).join('');
+                    }
+
+                    function handleReset() {
+                        userAnswers = Array(tasks.length).fill(null);
+                        document.getElementById('gameScreen').classList.remove('hidden');
+                        document.getElementById('completionScreen').classList.add('hidden');
+                        renderTasks();
+                        updateCollected();
+                        updateProgress();
+                    }
+
+                    // Story text
+                    const storyText = `Die Tür des Klassenzimmers fällt ins Schloss, und du hörst, wie der Schlüssel sich im Schloss dreht. Dein Lehrer steht vor dir, die Augen kalt und berechnend. "Du kommst hier nicht raus, solange du nicht beweist, dass du es verdient hast", sagt er mit einer Stimme, die keinen Widerspruch duldet. Ein Schauer läuft dir über den Rücken, als dir klar wird, dass du gefangen bist.`;
+
+                    function showStory() {
+                        document.getElementById('storyText').textContent = storyText;
+                        document.getElementById('storyModal').classList.add('active');
+                        // Start audio playback when story is shown
+                        playStoryAudio();
+                    }
+
+                    function closeStory() {
+                        document.getElementById('storyModal').classList.remove('active');
+                        // Stop audio when story is closed
+                        stopStoryAudio();
+                    }
+
+                    function showHandout() {
+                        document.getElementById('handoutModal').classList.add('active');
+                    }
+
+                    function closeHandout() {
+                        document.getElementById('handoutModal').classList.remove('active');
+                    }
+
+                    function showSolutionsConfirm() {
+                        const confirmed = confirm('⚠️ Möchtest du wirklich alle Lösungen sehen?\n\nDas nimmt dir den Spaß am Knobeln!');
+                        if (confirmed) {
+                            showSolutions();
+                        }
+                    }
+
+                    function showSolutions() {
+                        const grid = document.getElementById('solutionsGrid');
+                        grid.innerHTML = tasks.map((task, idx) => `
+                            <div class="solution-item">
+                                <span class="solution-label">Aufgabe ${idx + 1}:</span>
+                                <span class="solution-value">${task.correctAnswer}</span>
+                            </div>
+                        `).join('');
+                        document.getElementById('solutionsModal').classList.add('active');
+                    }
+
+                    function closeSolutions() {
+                        document.getElementById('solutionsModal').classList.remove('active');
+                    }
+
+                    function playStoryAudio() {
+                        try {
+                            if (!audioContext) {
+                                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                            }
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            
+                            // Dramatic low frequency sweep
+                            oscillator.frequency.setValueAtTime(50, audioContext.currentTime);
+                            oscillator.frequency.exponentialRampToValueAtTime(120, audioContext.currentTime + 2);
+                            
+                            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                            gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.5);
+                            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 2);
+                            
+                            oscillator.start(audioContext.currentTime);
+                            oscillator.stop(audioContext.currentTime + 2);
+                        } catch (e) {
+                            console.log('Audio playback error:', e);
+                        }
+                    }
+
+                    function stopStoryAudio() {
+                        // Audio stops naturally after 2 seconds
+                    }
+
+                    function startGame() {
+                        document.getElementById('startMenu').classList.add('hidden');
+                        document.getElementById('gameScreen').classList.remove('hidden');
+                        renderTasks();
+                        updateProgress();
+                    }
+
+                    // Initialize
+                    setupAudio();
+        
+    </script>
+</body>
+</html>
